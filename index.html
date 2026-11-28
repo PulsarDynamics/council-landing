@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Council: multi-agent orchestration in Rust</title>
+  <meta name="description" content="Council is a self-contained multi-agent orchestration system in Rust, Svelte and Redis. Agents are TOML files, talk over Redis pub/sub, and stream every token, tool call and delegation to a live console.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16181d">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Council: multi-agent orchestration in Rust">
+  <meta property="og:description" content="Agents are TOML files. Redis channels are the workflow. Every event streams live to the console.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="wordmark" href="#top" aria-label="Council home">Council</a>
+      <nav aria-label="Primary" class="site-nav">
+        <a href="#how">how it works</a>
+        <a href="#agents">agents</a>
+        <a href="#features">features</a>
+        <a href="#start">quick start</a>
+      </nav>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/PulsarDynamics/council">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot dot-live" aria-hidden="true"></span>multi-agent orchestration · rust + redis</p>
+          <h1>Agents that deliberate.<br>A console that shows you <em>everything</em>.</h1>
+          <p class="lede">
+            Council runs a group of AI agents that plan, design and build together. Each agent is a TOML file,
+            Redis channels connect them into a workflow, and every token, tool call and delegation streams live to the console.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/PulsarDynamics/council">View on GitHub</a>
+            <a class="btn btn-ghost" href="#start">Quick start</a>
+          </div>
+          <ul class="hero-facts" aria-label="At a glance">
+            <li><strong>1</strong> Rust binary</li>
+            <li><strong>3</strong> starter agents</li>
+            <li><strong>7</strong> built-in tools</li>
+            <li><strong>12</strong> live event types</li>
+          </ul>
+        </div>
+
+        <!-- Faux console, modelled on the Council UI -->
+        <figure class="console" aria-labelledby="console-cap">
+          <div class="console-bar">
+            <span class="console-title">Council</span>
+            <span class="console-sub">goal: ship a todo API</span>
+            <span class="console-status"><span class="dot dot-live" aria-hidden="true"></span><span id="console-state">deliberating</span></span>
+            <button type="button" class="console-toggle" id="console-toggle" aria-controls="stream" hidden>Pause</button>
+          </div>
+          <div class="console-progress" aria-hidden="true"><span id="console-progress"></span></div>
+          <div class="console-body">
+            <ul class="rail" aria-label="Agents">
+              <li style="--accent: var(--agent-planner)" data-agent="planner">
+                <span class="rail-name"><span class="dot" aria-hidden="true"></span>planner</span>
+                <span class="rail-chips"><span>↓goal</span><span>↑plan</span></span>
+                <span class="rail-state">idle</span>
+              </li>
+              <li style="--accent: var(--agent-designer)" data-agent="designer">
+                <span class="rail-name"><span class="dot" aria-hidden="true"></span>designer</span>
+                <span class="rail-chips"><span>↓plan</span><span>↑spec</span></span>
+                <span class="rail-state">idle</span>
+              </li>
+              <li style="--accent: var(--agent-implementer)" data-agent="implementer">
+                <span class="rail-name"><span class="dot" aria-hidden="true"></span>implementer</span>
+                <span class="rail-chips"><span>↓spec</span><span>↑result</span></span>
+                <span class="rail-state">idle</span>
+              </li>
+            </ul>
+            <ol class="stream" id="stream" aria-label="Event stream">
+              <!-- Static log for no-JS and reduced motion; main.js replays it as a live stream. -->
+              <li data-agent="council"><time>10:42:01</time><span class="g">::</span><span class="a">council</span><span class="t">session created · goal published to <code>goal</code></span></li>
+              <li data-agent="planner"><time>10:42:01</time><span class="g">&gt;&gt;</span><span class="a">planner</span><span class="t"><span class="m">start</span>decomposing the goal into tasks</span></li>
+              <li data-agent="planner"><time>10:42:03</time><span class="g">⚙</span><span class="a">planner</span><span class="t"><span class="m">tool list_dir</span>path=./  depth=2</span></li>
+              <li data-agent="planner"><time>10:42:06</time><span class="g">↑</span><span class="a">planner</span><span class="t"><span class="m">publish → plan</span>4 tasks: schema, routes, auth, tests</span></li>
+              <li data-agent="designer"><time>10:42:06</time><span class="g">&gt;&gt;</span><span class="a">designer</span><span class="t"><span class="m">start</span>turning the plan into a spec</span></li>
+              <li data-agent="designer"><time>10:42:09</time><span class="g">⚙</span><span class="a">designer</span><span class="t"><span class="m">tool search_code</span>query="router"</span></li>
+              <li data-agent="designer"><time>10:42:12</time><span class="g">?</span><span class="a">designer</span><span class="t"><span class="m">ask_user</span>SQLite or Postgres for storage?</span></li>
+              <li data-agent="council"><time>10:42:15</time><span class="g">::</span><span class="a">you</span><span class="t">Postgres</span></li>
+              <li data-agent="designer"><time>10:42:18</time><span class="g">↑</span><span class="a">designer</span><span class="t"><span class="m">publish → spec</span>data model, 5 endpoints, error format</span></li>
+              <li data-agent="implementer"><time>10:42:18</time><span class="g">&gt;&gt;</span><span class="a">implementer</span><span class="t"><span class="m">start</span>building from the spec</span></li>
+              <li data-agent="implementer"><time>10:42:24</time><span class="g">⚙</span><span class="a">implementer</span><span class="t"><span class="m">tool write_file</span>src/routes/todos.rs  +142</span></li>
+              <li data-agent="implementer"><time>10:42:31</time><span class="g">→</span><span class="a">implementer</span><span class="t"><span class="m">delegate_to designer</span>confirm pagination shape</span></li>
+              <li data-agent="implementer"><time>10:42:38</time><span class="g">⚙</span><span class="a">implementer</span><span class="t"><span class="m">tool run_command</span>cargo test  · 18 passed</span></li>
+              <li data-agent="implementer"><time>10:42:40</time><span class="g">✓</span><span class="a">implementer</span><span class="t"><span class="m">publish → result</span>todo API ready</span></li>
+              <li data-agent="council"><time>10:42:40</time><span class="g">::</span><span class="a">council</span><span class="t">session completed · 14 events</span></li>
+            </ol>
+          </div>
+          <figcaption id="console-cap" class="sr-only">A sample Council session: the planner, designer and implementer pass a goal along the bus while each event streams into the log.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how" aria-labelledby="how-h">
+      <div class="wrap">
+        <p class="kicker">how it works</p>
+        <h2 id="how-h">Channels are the workflow.</h2>
+        <p class="section-lede">
+          Every agent subscribes to some Redis channels and publishes to others. Wiring a pipeline means listing channel names,
+          with no orchestration code. Everything also fans out to <code>broadcast</code>, and that's what the console listens to.
+        </p>
+
+        <ol class="flow reveal" aria-label="Starter workflow">
+          <li class="flow-chan">goal</li>
+          <li class="flow-agent" style="--accent: var(--agent-planner)"><span>planner</span><small>goal → structured plan</small></li>
+          <li class="flow-chan">plan</li>
+          <li class="flow-agent" style="--accent: var(--agent-designer)"><span>designer</span><small>plan → detailed spec</small></li>
+          <li class="flow-chan">spec</li>
+          <li class="flow-agent" style="--accent: var(--agent-implementer)"><span>implementer</span><small>spec → working code</small></li>
+          <li class="flow-chan">result</li>
+        </ol>
+        <p class="flow-note reveal">
+          <span class="chip">broadcast</span> every event, from every agent, streamed over WebSocket to the UI
+        </p>
+
+        <div class="steps">
+          <article class="step reveal">
+            <span class="step-n">01</span>
+            <h3>Set a goal</h3>
+            <p>Type what you want in the console. It lands on the <code>goal</code> channel.</p>
+          </article>
+          <article class="step reveal">
+            <span class="step-n">02</span>
+            <h3>The council deliberates</h3>
+            <p>Agents pick up the events they subscribe to, call tools, ask you questions and hand work to each other.</p>
+          </article>
+          <article class="step reveal">
+            <span class="step-n">03</span>
+            <h3>Watch every step</h3>
+            <p>Messages, thinking, tool calls, file changes, LLM calls and status changes all stream live. Click an event to inspect it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agents as config -->
+    <section class="section section-alt" id="agents" aria-labelledby="agents-h">
+      <div class="wrap split">
+        <div>
+          <p class="kicker">agents are config</p>
+          <h2 id="agents-h">Add an agent by adding a file.</h2>
+          <p class="section-lede">
+            An agent is a name, the channels it listens to and publishes on, a model, a system prompt and a tool allowlist.
+            Drop a new TOML file into <code>agents/</code> and the council has one more agent, without recompiling.
+          </p>
+          <ul class="checks">
+            <li>Three starter agents: planner, designer, implementer</li>
+            <li>Extra agents in <code>examples/agents/</code>: researcher, code reviewer, devops</li>
+            <li>Model and temperature set per agent, so cheap models can do cheap work</li>
+          </ul>
+        </div>
+        <div class="code-card reveal">
+          <div class="code-head">
+            <span>agents/planner.toml</span>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="code-toml" aria-label="Copy planner.toml">
+                <span class="icon" aria-hidden="true"></span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+<pre tabindex="0"><code id="code-toml"><span class="c"># Subscribes to `goal`, publishes a structured `plan`.</span>
+<span class="k">name</span>       = <span class="s">"planner"</span>
+<span class="k">subscribes</span> = [<span class="s">"goal"</span>]
+<span class="k">publishes</span>  = [<span class="s">"plan"</span>, <span class="s">"broadcast"</span>]
+
+[<span class="h">model</span>]
+<span class="k">provider</span>    = <span class="s">"openai"</span>
+<span class="k">name</span>        = <span class="s">"gpt-4o"</span>
+<span class="k">temperature</span> = <span class="n">0.3</span>
+
+[<span class="h">prompt</span>]
+<span class="k">system</span> = <span class="s">"""
+You are the Council's Planner. Decompose the goal
+into 3–7 well-scoped, sequential tasks…
+"""</span>
+
+[<span class="h">tools</span>]
+<span class="k">allowed</span> = [<span class="s">"read_file"</span>, <span class="s">"list_dir"</span>, <span class="s">"ask_user"</span>, <span class="s">"delegate_to"</span>]</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features" aria-labelledby="features-h">
+      <div class="wrap">
+        <p class="kicker">features</p>
+        <h2 id="features-h">Small core, open topology.</h2>
+        <div class="features">
+          <article class="feature reveal" style="--accent: var(--agent-planner)">
+            <h3>delegate_to</h3>
+            <p>Any agent can call any other agent as a tool, so workflows aren't limited to a fixed pipeline. It works more like a roundtable than an orchestra.</p>
+          </article>
+          <article class="feature reveal" style="--accent: var(--agent-designer)">
+            <h3>Redis pub/sub bus</h3>
+            <p>Channels act as the edges of the workflow. Agents run as separate processes and only communicate through the bus.</p>
+          </article>
+          <article class="feature reveal" style="--accent: var(--agent-implementer)">
+            <h3>Live observability</h3>
+            <p>A 12-event wire contract covers messages, thinking, tool calls and results, file changes, LLM calls, agent status, sessions and errors.</p>
+          </article>
+          <article class="feature reveal" style="--accent: var(--agent-researcher)">
+            <h3>Any OpenAI-compatible model</h3>
+            <p>OpenAI, Azure, OpenRouter, Groq, Together or a local Ollama. Providers are defined in one <code>providers.toml</code>.</p>
+          </article>
+          <article class="feature reveal" style="--accent: var(--agent-reviewer)">
+            <h3>Human in the loop</h3>
+            <p><code>ask_user</code> pauses an agent and puts the question in the console. Your answer goes back onto the bus.</p>
+          </article>
+          <article class="feature reveal" style="--accent: var(--agent-devops)">
+            <h3>One binary</h3>
+            <p>Rust with Axum and Tokio. The same binary runs the orchestrator (<code>serve</code>) and each agent process (<code>agent</code>).</p>
+          </article>
+        </div>
+
+        <div class="tools reveal" aria-labelledby="tools-h">
+          <h3 id="tools-h">Built-in tools</h3>
+          <ul>
+            <li>read_file</li><li>write_file</li><li>edit_file</li><li>list_dir</li>
+            <li>run_command</li><li>delegate_to</li><li>ask_user</li><li class="extra">search_code <small>designer</small></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick start -->
+    <section class="section section-alt" id="start" aria-labelledby="start-h">
+      <div class="wrap split">
+        <div>
+          <p class="kicker">quick start</p>
+          <h2 id="start-h">Running in about a minute.</h2>
+          <p class="section-lede">
+            You'll need Rust, Docker for Redis, pnpm for the UI, and an API key for any OpenAI-compatible provider.
+            Then open <code>localhost:5173</code>, type a goal and watch the agents work.
+          </p>
+          <div class="stack" aria-label="Stack">
+            <span>Rust</span><span>Axum</span><span>Tokio</span><span>Redis</span><span>SvelteKit</span><span>Svelte 5</span><span>TypeScript</span><span>Tailwind 4</span>
+          </div>
+        </div>
+        <div class="code-card reveal">
+          <div class="code-head">
+            <span>terminal</span>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="code-start" aria-label="Copy quick start commands">
+                <span class="icon" aria-hidden="true"></span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+<pre tabindex="0"><code id="code-start">git clone https://github.com/PulsarDynamics/council
+cd council
+echo "OPENAI_API_KEY=sk-..." &gt; .env
+docker compose up -d
+cargo run -- serve &amp;
+cd ui &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section class="section closing" aria-labelledby="close-h">
+      <div class="wrap closing-inner reveal">
+        <h2 id="close-h">Start a council.</h2>
+        <p>It's open source on GitHub. Star it, fork it, or add your own agent.</p>
+        <a class="btn btn-primary" href="https://github.com/PulsarDynamics/council">github.com/PulsarDynamics/council</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span class="wordmark wordmark-sm">Council</span>
+      <span>Built by <a href="https://github.com/PulsarDynamics">Pulsar Dynamics</a></span>
+      <a href="https://github.com/PulsarDynamics/council">Source</a>
+    </div>
+  </footer>
+</body>
+</html>
