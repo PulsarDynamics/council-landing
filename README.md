@@ -1,6 +1,6 @@
 # Council — landing page
 
-Marketing site for [Council](https://github.com/PulsarDynamics/council), a multi-agent orchestration system in Rust, Svelte and Redis.
+Marketing site for [Council](https://github.com/PulsarDynamics/council), a multi-agent orchestration system in Rust and Redis with a native GPU desktop app built on Rune.
 
 It's a static page with no build step and no dependencies: `index.html`, `styles.css`, `main.js` and `favicon.svg`. The colours and type (dark slate, amber, one accent colour per agent, Inter + JetBrains Mono) come from the Council console UI.
 

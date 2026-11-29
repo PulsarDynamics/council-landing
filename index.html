@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Council: multi-agent orchestration in Rust</title>
-  <meta name="description" content="Council is a self-contained multi-agent orchestration system in Rust, Svelte and Redis. Agents are TOML files, talk over Redis pub/sub, and stream every token, tool call and delegation to a live console.">
+  <meta name="description" content="Council is a self-contained multi-agent orchestration system in Rust and Redis with a native GPU desktop app. Agents are TOML files, talk over Redis pub/sub, and stream every token, tool call and delegation to a live console.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#16181d">
   <meta property="og:type" content="website">
@@ -49,10 +49,10 @@
             <a class="btn btn-ghost" href="#start">Quick start</a>
           </div>
           <ul class="hero-facts" aria-label="At a glance">
-            <li><strong>1</strong> Rust binary</li>
             <li><strong>3</strong> starter agents</li>
-            <li><strong>7</strong> built-in tools</li>
-            <li><strong>12</strong> live event types</li>
+            <li><strong>7</strong> company agents</li>
+            <li><strong>35</strong> built-in tools</li>
+            <li><strong>29</strong> live event types</li>
           </ul>
         </div>
 
@@ -214,28 +214,29 @@ into 3–7 well-scoped, sequential tasks…
           </article>
           <article class="feature reveal" style="--accent: var(--agent-implementer)">
             <h3>Live observability</h3>
-            <p>A 12-event wire contract covers messages, thinking, tool calls and results, file changes, LLM calls, agent status, sessions and errors.</p>
+            <p>A 29-event wire contract covers messages, thinking, tool calls, file changes, LLM calls, agent status, artifacts and workflow stages, streamed live into a GPU-rendered desktop app built on Rune.</p>
           </article>
           <article class="feature reveal" style="--accent: var(--agent-researcher)">
             <h3>Any OpenAI-compatible model</h3>
-            <p>OpenAI, Azure, OpenRouter, Groq, Together or a local Ollama. Providers are defined in one <code>providers.toml</code>.</p>
+            <p>OpenAI, Azure, OpenRouter, Groq, Together or a local Ollama, plus Claude and Codex CLI subscriptions. Providers are defined in one <code>providers.toml</code>.</p>
           </article>
           <article class="feature reveal" style="--accent: var(--agent-reviewer)">
             <h3>Human in the loop</h3>
-            <p><code>ask_user</code> pauses an agent and puts the question in the console. Your answer goes back onto the bus.</p>
+            <p><code>ask_user</code> pauses an agent and puts the question in the console, and workflows stop for PRD review and QA escalation. Your answer goes back onto the bus.</p>
           </article>
           <article class="feature reveal" style="--accent: var(--agent-devops)">
-            <h3>One binary</h3>
-            <p>Rust with Axum and Tokio. The same binary runs the orchestrator (<code>serve</code>) and each agent process (<code>agent</code>).</p>
+            <h3>AI-company workflow</h3>
+            <p>Seven agents run market research, PRD, architecture, parallel backend and frontend work in isolated git worktrees, integration and QA, with PostgreSQL checkpoints and a Docker sandbox for commands.</p>
           </article>
         </div>
 
         <div class="tools reveal" aria-labelledby="tools-h">
-          <h3 id="tools-h">Built-in tools</h3>
+          <h3 id="tools-h">Core tools</h3>
           <ul>
             <li>read_file</li><li>write_file</li><li>edit_file</li><li>list_dir</li>
             <li>run_command</li><li>delegate_to</li><li>ask_user</li><li class="extra">search_code <small>designer</small></li>
           </ul>
+          <p class="tools-note">plus git, web research, knowledge-base and workflow tools: 35 in total</p>
         </div>
       </div>
     </section>
@@ -247,11 +248,11 @@ into 3–7 well-scoped, sequential tasks…
           <p class="kicker">quick start</p>
           <h2 id="start-h">Running in about a minute.</h2>
           <p class="section-lede">
-            You'll need Rust, Docker for Redis, pnpm for the UI, and an API key for any OpenAI-compatible provider.
-            Then open <code>localhost:5173</code>, type a goal and watch the agents work.
+            You'll need Rust 1.85+, Docker for Redis, PostgreSQL and Qdrant, and an API key for any OpenAI-compatible provider.
+            The desktop app opens the console window: type a goal and watch the agents work. <code>./scripts/dev.sh</code> does all of it in one step.
           </p>
           <div class="stack" aria-label="Stack">
-            <span>Rust</span><span>Axum</span><span>Tokio</span><span>Redis</span><span>SvelteKit</span><span>Svelte 5</span><span>TypeScript</span><span>Tailwind 4</span>
+            <span>Rust</span><span>Axum</span><span>Tokio</span><span>Rune</span><span>Redis</span><span>PostgreSQL</span><span>Qdrant</span><span>Docker</span>
           </div>
         </div>
         <div class="code-card reveal">
@@ -269,7 +270,7 @@ cd council
 echo "OPENAI_API_KEY=sk-..." &gt; .env
 docker compose up -d
 cargo run -- serve &amp;
-cd ui &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
+cargo run -p council-desktop</code></pre>
         </div>
       </div>
     </section>
